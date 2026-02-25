@@ -101,25 +101,25 @@ class IDSModel:
         rf.fit(X_train, y_train)
         rf_acc = rf.score(X_test, y_test)
         self.models["random_forest"] = rf
-        self.model_accuracies["random_forest"] = round(rf_acc * 100, 3)
+        self.model_accuracies["random_forest"] = round(rf_acc, 4)
         print(f"  Random Forest accuracy: {rf_acc:.4f}")
-        
+
         # Train Decision Tree
         print("Training Decision Tree...")
         dt = DecisionTreeClassifier(random_state=42)
         dt.fit(X_train, y_train)
         dt_acc = dt.score(X_test, y_test)
         self.models["decision_tree"] = dt
-        self.model_accuracies["decision_tree"] = round(dt_acc * 100, 3)
+        self.model_accuracies["decision_tree"] = round(dt_acc, 4)
         print(f"  Decision Tree accuracy: {dt_acc:.4f}")
-        
+
         # Train Gradient Boosting
         print("Training Gradient Boosting...")
         gb = GradientBoostingClassifier(n_estimators=100, random_state=42)
         gb.fit(X_train, y_train)
         gb_acc = gb.score(X_test, y_test)
         self.models["gradient_boosting"] = gb
-        self.model_accuracies["gradient_boosting"] = round(gb_acc * 100, 3)
+        self.model_accuracies["gradient_boosting"] = round(gb_acc, 4)
         print(f"  Gradient Boosting accuracy: {gb_acc:.4f}")
         
         # Save everything
@@ -207,7 +207,7 @@ class IDSModel:
             # Return mock prediction
             return {
                 "prediction": "normal",
-                "confidence": 95.5,
+                "confidence": 0.955,
                 "model_votes": {"random_forest": "normal", "decision_tree": "normal", "gradient_boosting": "normal"},
                 "model_confidences": {"random_forest": 0.98, "decision_tree": 0.92, "gradient_boosting": 0.96},
                 "top_features": [{"feature": "protocol_type", "importance": 45.2}, {"feature": "logged_in", "importance": 20.1}],
@@ -241,7 +241,7 @@ class IDSModel:
         # Final prediction = highest weighted vote
         final_prediction = max(vote_scores, key=vote_scores.get)
         total_weight = sum(self.model_weights.values())
-        confidence = round((vote_scores[final_prediction] / total_weight) * 100, 2)
+        confidence = round(vote_scores[final_prediction] / total_weight, 4)
         
         # Feature importance from Random Forest
         top_features = self._get_top_features()
@@ -277,9 +277,9 @@ class IDSModel:
         if not self.is_loaded:
             return {
                 "models": [
-                    {"name": "random_forest", "accuracy": 98.5, "weight": 0.5},
-                    {"name": "decision_tree", "accuracy": 95.2, "weight": 0.2},
-                    {"name": "gradient_boosting", "accuracy": 97.8, "weight": 0.3}
+                    {"name": "random_forest", "accuracy": 0.985, "weight": 0.5},
+                    {"name": "decision_tree", "accuracy": 0.952, "weight": 0.2},
+                    {"name": "gradient_boosting", "accuracy": 0.978, "weight": 0.3}
                 ],
                 "attack_types": ["normal", "dos", "probe", "r2l", "u2r"],
                 "total_features": 41,

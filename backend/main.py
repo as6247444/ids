@@ -1,14 +1,32 @@
 import uvicorn
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from models.database import init_db
 from models.ml_model import ids_model
 from routers import auth, predict, history, dashboard
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Initialize database and load ML models on startup."""
+    print("Initializing Intrusion Detection System...")
+    init_db()
+    print("Database initialized.")
+    try:
+        ids_model.load()
+        print("ML models loaded.")
+    except Exception as e:
+        print(f"Warning: Failed to load ML models ({e}). IDS will run in mock mode.")
+    print("IDS API ready!")
+    yield
+
+
 app = FastAPI(
     title="Intrusion Detection System API",
     description="AI-powered Network Intrusion Detection System using ensemble ML models",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # CORS middleware
@@ -25,20 +43,6 @@ app.include_router(auth.router)
 app.include_router(predict.router)
 app.include_router(history.router)
 app.include_router(dashboard.router)
-
-
-@app.on_event("startup")
-async def startup_event():
-    """Initialize database and load ML models on startup."""
-    print("Initializing Intrusion Detection System...")
-    init_db()
-    print("Database initialized.")
-    try:
-        ids_model.load()
-        print("ML models loaded.")
-    except Exception as e:
-        print(f"Warning: Failed to load ML models ({e}). IDS will run in mock mode.")
-    print("IDS API ready!")
 
 
 @app.get("/")

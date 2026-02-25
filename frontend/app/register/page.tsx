@@ -20,8 +20,24 @@ export default function RegisterPage() {
         e.preventDefault();
         setError("");
 
+        if (username.trim().length < 3) {
+            setError("Username must be at least 3 characters.");
+            return;
+        }
+        if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+            setError("Username can only contain letters, numbers, and underscores.");
+            return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setError("Please enter a valid email address.");
+            return;
+        }
+        if (password.length < 8) {
+            setError("Password must be at least 8 characters.");
+            return;
+        }
         if (password !== confirmPassword) {
-            setError("Passwords do not match");
+            setError("Passwords do not match.");
             return;
         }
 
@@ -35,8 +51,8 @@ export default function RegisterPage() {
                 full_name: fullName
             });
             // Redirect handled by auth context
-        } catch (err: any) {
-            setError(err.message || "Failed to register. Please try again.");
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : "Failed to register. Please try again.");
             setLoading(false);
         }
     };

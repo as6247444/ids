@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, DashboardStats, ModelStats, TimelineEntry, RecentDetection } from "@/lib/api";
 import {
     ShieldAlert,
     Activity,
@@ -71,10 +71,10 @@ const commonOptions = {
 
 export default function DashboardPage() {
     const [loading, setLoading] = useState(true);
-    const [stats, setStats] = useState<any>(null);
-    const [models, setModels] = useState<any>(null);
-    const [timeline, setTimeline] = useState<any[]>([]);
-    const [recent, setRecent] = useState<any[]>([]);
+    const [stats, setStats] = useState<DashboardStats | null>(null);
+    const [models, setModels] = useState<ModelStats | null>(null);
+    const [timeline, setTimeline] = useState<TimelineEntry[]>([]);
+    const [recent, setRecent] = useState<RecentDetection[]>([]);
     const [error, setError] = useState("");
 
     useEffect(() => {
@@ -91,8 +91,9 @@ export default function DashboardPage() {
                 setModels(modelsData);
                 setTimeline(timelineData);
                 setRecent(recentData);
-            } catch (err: any) {
-                setError(err.message || "Failed to load dashboard data");
+            } catch (err: unknown) {
+                const message = err instanceof Error ? err.message : "Failed to load dashboard data";
+                setError(message);
             } finally {
                 setLoading(false);
             }
@@ -160,12 +161,13 @@ export default function DashboardPage() {
         ]
     };
 
+    const modelList = models?.models ?? [];
     const modelChartData = {
-        labels: Object.keys(models || {}),
+        labels: modelList.map(m => m.name.replace(/_/g, ' ')),
         datasets: [
             {
                 label: 'Accuracy (%)',
-                data: Object.values(models || {}).map((m: any) => m.accuracy * 100),
+                data: modelList.map(m => parseFloat((m.accuracy * 100).toFixed(2))),
                 backgroundColor: 'rgba(0, 212, 255, 0.7)',
                 borderRadius: 4
             }
@@ -186,28 +188,28 @@ export default function DashboardPage() {
                 {[
                     {
                         title: "Total Scans",
-                        value: stats?.total_scans.toLocaleString() || 0,
+                        value: stats?.total_scans.toLocaleString() ?? "0",
                         icon: Activity,
                         color: "text-[var(--color-accent)]",
                         bg: "bg-[var(--color-accent)]"
                     },
                     {
                         title: "Threats Detected",
-                        value: stats?.threats_found.toLocaleString() || 0,
+                        value: stats?.threats_found.toLocaleString() ?? "0",
                         icon: ShieldAlert,
                         color: "text-[var(--color-danger)]",
                         bg: "bg-[var(--color-danger)]"
                     },
                     {
                         title: "Threat Rate",
-                        value: `${stats?.threat_rate || 0}%`,
+                        value: `${stats?.threat_rate ?? 0}%`,
                         icon: AlertTriangle,
                         color: "text-[var(--color-warning)]",
                         bg: "bg-[var(--color-warning)]"
                     },
                     {
                         title: "Avg Confidence",
-                        value: `${(stats?.avg_confidence * 100).toFixed(1)}%`,
+                        value: `${((stats?.avg_confidence ?? 0) * 100).toFixed(1)}%`,
                         icon: Crosshair,
                         color: "text-[var(--color-success)]",
                         bg: "bg-[var(--color-success)]"

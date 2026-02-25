@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, DetectionLog } from "@/lib/api";
 import {
     Filter,
     Trash2,
@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 export default function HistoryPage() {
-    const [logs, setLogs] = useState<any[]>([]);
+    const [logs, setLogs] = useState<DetectionLog[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -30,8 +30,8 @@ export default function HistoryPage() {
             setLogs(data.items);
             setTotalPages(data.total_pages);
             setTotalCount(data.total);
-        } catch (err: any) {
-            setError(err.message || "Failed to load detection history");
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : "Failed to load detection history");
         } finally {
             setLoading(false);
         }
@@ -48,8 +48,8 @@ export default function HistoryPage() {
         try {
             await api.history.delete(id);
             fetchHistory(); // Refresh
-        } catch (err: any) {
-            alert("Failed to delete log: " + err.message);
+        } catch (err: unknown) {
+            alert("Failed to delete log: " + (err instanceof Error ? err.message : "Unknown error"));
         }
     };
 
